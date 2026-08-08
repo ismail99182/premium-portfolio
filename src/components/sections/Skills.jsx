@@ -1,41 +1,29 @@
-import React from 'react';
-import { FaHtml5, FaCss3Alt, FaJs, FaReact, FaBootstrap, FaMobileAlt } from 'react-icons/fa';
-import { SiTailwindcss } from 'react-icons/si';
-
-const skillsList = [
-  { name: 'HTML5', icon: <FaHtml5 className="text-cyan-400 text-5xl mb-3" /> },
-  { name: 'CSS3', icon: <FaCss3Alt className="text-cyan-400 text-5xl mb-3" /> },
-  { name: 'JavaScript', icon: <FaJs className="text-cyan-400 text-5xl mb-3" /> },
-  { name: 'Bootstrap', icon: <FaBootstrap className="text-cyan-400 text-5xl mb-3" /> },
-  { name: 'Responsive Design', icon: <FaMobileAlt className="text-cyan-400 text-5xl mb-3" /> },
-];
+import { motion } from 'framer-motion'
+import SectionHeading from '../ui/SectionHeading'
+import { skillGroups } from '../../data/portfolio'
 
 export default function Skills() {
   return (
-    <section id="skills" className="py-20 px-6 max-w-6xl mx-auto">
-      <div className="text-center mb-16">
-        <h2 className="text-4xl font-bold tracking-tight text-white">
-          My <span className="text-cyan-400">Skills</span>
-        </h2>
-        <p className="text-gray-400 mt-2 text-sm">Technologies and tools I work with</p>
-      </div>
-
-      {/* Skills Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 justify-center">
-        {skillsList.map((skill, index) => (
-          <div
-            key={index}
-            className="flex flex-col items-center justify-center p-8 bg-[#0b1329] border border-gray-800 rounded-2xl shadow-xl hover:border-cyan-500/50 hover:shadow-[0_0_20px_rgba(6,182,212,0.15)] transition-all duration-300 group cursor-pointer"
-          >
-            <div className="transform group-hover:scale-110 transition-transform duration-300">
-              {skill.icon}
-            </div>
-            <span className="text-gray-200 font-semibold text-base tracking-wide mt-2">
-              {skill.name}
-            </span>
-          </div>
-        ))}
+    <section id="skills" className="section container">
+      <SectionHeading eyebrow="Technical stack" title={<>Tools I use to turn<br /><span className="gradient-text">ideas into products.</span></>} description="A focused stack covering interface engineering, backend services, deployment, and the details that make products feel complete." />
+      <div className="skills-grid">
+        {skillGroups.map((group, groupIndex) => {
+          const Icon = group.icon
+          return (
+            <motion.article className={`skill-card glass-card interactive-card skill-${groupIndex + 1}`} key={group.title} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ delay: groupIndex * 0.08 }}>
+              <div className="skill-card-head"><span><Icon /></span><div><small>0{groupIndex + 1}</small><h3>{group.title}</h3></div></div>
+              <div className="skill-list">
+                {group.skills.map(([name, value]) => (
+                  <div className="skill-row" key={name}>
+                    <div><span>{name}</span><b>{value}%</b></div>
+                    <div className="skill-track"><motion.i initial={{ scaleX: 0 }} whileInView={{ scaleX: value / 100 }} viewport={{ once: true }} transition={{ duration: 0.9, delay: 0.2 }} /></div>
+                  </div>
+                ))}
+              </div>
+            </motion.article>
+          )
+        })}
       </div>
     </section>
-  );
+  )
 }
