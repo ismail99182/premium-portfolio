@@ -1,37 +1,47 @@
-import React from 'react';
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Menu, X } from 'lucide-react'
+
+const links = ['About', 'Skills', 'Projects', 'Services', 'Contact']
 
 export default function Navbar() {
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <nav className="w-full max-w-[1920px] mx-auto flex items-center justify-between px-4 sm:px-6 md:px-12 lg:px-20 py-6 sticky top-0 z-50 bg-[#030712]/90 backdrop-blur-md">
-      {/* Logo / Name */}
-      <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white shrink-0">
-        Muhammad Ismail<span className="text-cyan-400">.</span>
-      </h2>
+    <header className={`nav-wrap ${scrolled ? 'is-scrolled' : ''}`}>
+      <nav className="nav container" aria-label="Primary navigation">
+        <a className="brand magnetic" href="#home" aria-label="Muhammad Ismail, home">
+          <span className="brand-mark">MI</span>
+          <span>Muhammad Ismail</span>
+        </a>
 
-      {/* Nav Links with smooth size and color transition hover animation */}
-      <div className="hidden md:flex items-center gap-6 lg:gap-8 text-sm text-gray-400 font-medium">
-        {["Home", "Education", "Skills", "Projects", "Contact"].map((item) => {
-          // Home ke liye href="#" rakha hai taake top par scroll ho jaye
-          const linkHref = item === "Home" ? "#" : `#${item.toLowerCase()}`;
-          return (
-            <a
-              key={item}
-              href={linkHref}
-              className="transition-all duration-300 ease-in-out hover:text-cyan-400 hover:scale-110 inline-block transform"
-            >
-              {item}
-            </a>
-          );
-        })}
-      </div>
+        <div className="nav-links">
+          {links.map((link) => <a key={link} href={`#${link.toLowerCase()}`}>{link}</a>)}
+        </div>
 
-      {/* Connect Button */}
-      <a
-        href="#contact"
-        className="border border-gray-700 px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm text-white hover:bg-cyan-400 hover:text-slate-950 hover:border-cyan-400 transition-all duration-300 shrink-0"
-      >
-        Let's Connect
-      </a>
-    </nav>
-  );
+        <a className="button button-small nav-cta magnetic" href="#contact">Let’s talk</a>
+        <button className="menu-button" onClick={() => setOpen((value) => !value)} aria-label="Toggle navigation" aria-expanded={open}>
+          {open ? <X /> : <Menu />}
+        </button>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div className="mobile-nav" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
+            {links.map((link) => (
+              <a key={link} href={`#${link.toLowerCase()}`} onClick={() => setOpen(false)}>{link}</a>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  )
 }
